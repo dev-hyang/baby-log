@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
-    "check:dist": "node scripts/build.mjs --check",
+    "check:dist": "node scripts/build.mjs --check && node scripts/bump-version.mjs --check",
     "test": "node --test"
   },
   "devDependencies": {
