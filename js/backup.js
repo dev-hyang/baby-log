@@ -41,12 +41,12 @@ const isDue = (s = settings()) => { const n = nextDue(s); return !!n && n.getTim
 const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
 const fileName = () => `${CFG.file}-${stamp()}.json`;
 /* 带上的家庭学堂 / 牧羊人表（恢复顺序：被引用的在前）。以后每加一张表，都要同时加到这里、对应应用的 js/backup.js（CFG.tables），
-   以及 supabase 的 backup_family / restore_family（最新版在迁移 029）。只加列不用改。 */
+   以及 supabase 的 backup_family / restore_family（最新版在迁移 030）。只加列不用改。 */
 const HS_TABLES = ["hs_family", "hs_scriptures", "hs_scripture_progress", "hs_routines", "hs_tasks", "hs_devotions", "hs_units", "hs_lessons", "hs_goals", "hs_resources",
   "hs_bedtime_songs", "hs_bedtime_logs", "hs_bedtime_events"];   // 睡前安然（迁移 019 / 020）；media 桶里的音频文件不在备份里
 const WB_TABLES = ["wb_profile", "wb_practices", "wb_logs", "wb_prayers", "wb_tasks", "wb_notes",
-  "hl_profiles", "hl_templates", "hl_visits", "hl_labs", "hl_measures", "hl_activity"];   // 牧羊人家人健康（迁移 026 / 027）：按家庭共享，created_by + subject，没有 user_id
-const NEW_TABLES_MIGRATION = "supabase/migrations/029_backup_bedtime_health.sql";
+  "hl_people", "hl_profiles", "hl_templates", "hl_visits", "hl_labs", "hl_measures", "hl_activity"];   // 牧羊人家人健康（迁移 026 / 027 / 030）：按家庭共享，created_by + subject，没有 user_id
+const NEW_TABLES_MIGRATION = "supabase/migrations/030_shepherd_hl_people.sql";
 const memberList = () => Object.entries(SB.members || {}).map(([user_id, m]) => ({ user_id, display_name: m.name, role: m.role }));
 /* 分页必须按主键排序，否则 Postgres 每页的顺序可能不同，跨页会漏行 / 重复。没列的表按 id（wb_* 是 user_id + id） */
 const PK_ORDER = { hs_family: ["family_id"], hs_scripture_progress: ["scripture_id", "child_id"], hs_devotions: ["date"], wb_profile: ["user_id"] };

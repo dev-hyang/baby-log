@@ -2,6 +2,9 @@
    v = APP_VERSION（js/state.js），日期取自版本号；title = 一句话简介；items = 要点，k: new 新功能 / better 改进 / fix 修复。
    写给家长看：短、口语，不用技术词。显示由 js/releases-ui.js 负责（我的 → 发布日志、今天页顶上的新版本提示）。 */
 export const RELEASES = [
+  { v: "2026-11-29.1", title: { zh: "全家备份带上家人档案", en: "Family backup now includes family profiles" }, items: [
+    { k: "better", zh: "家主做全家备份、还原时，会带上牧羊人里新添加的家人档案（爷爷奶奶等）。", en: "The owner's family backup and restore now include the family profiles added in Shepherd (grandparents etc.)." }
+  ] },
   { v: "2026-11-28.2", title: { zh: "内部整理（界面和用法不变）", en: "Behind-the-scenes tidy-up (no change to how it looks or works)" }, items: [
     { k: "better", zh: "整理了发布时的版本号检查；界面和操作都和上一版一样。", en: "Tidied up the release version checks; nothing changes in how the app looks or works." }
   ] },
