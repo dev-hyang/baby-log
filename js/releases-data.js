@@ -2,6 +2,9 @@
    v = APP_VERSION（js/state.js），日期取自版本号；title = 一句话简介；items = 要点，k: new 新功能 / better 改进 / fix 修复。
    写给家长看：短、口语，不用技术词。显示由 js/releases-ui.js 负责（我的 → 发布日志、今天页顶上的新版本提示）。 */
 export const RELEASES = [
+  { v: "2026-11-29.3", title: { zh: "备份提醒不再每次打开都弹", en: "Fewer backup reminders" }, items: [
+    { k: "better", zh: "定时备份需要你点一下授权时，同一天只尝试、提醒一次，不再每次打开都弹；备份设置里写明了周期的算法（距上次成功备份满 N 天，不是日历周）。", en: "A backup waiting for your tap is now tried and announced once a day, not on every open; the settings explain how the interval is counted." }
+  ] },
   { v: "2026-11-29.2", title: { zh: "内部整理（界面和用法不变）", en: "Behind-the-scenes tidy-up (no change to how it looks or works)" }, items: [
     { k: "better", zh: "同步了下拉框的内部小改动；界面和操作都和上一版一样。", en: "Synced a small internal change to dropdowns; nothing changes in how the app looks or works." }
   ] },

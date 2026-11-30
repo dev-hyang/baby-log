@@ -1847,4 +1847,5 @@ export default {
 "不显示在顶部卡片（已康复 / 不吃了）": "Hide from the top card (recovered / stopped)",
 "目录": "Directory",
 "筛选": "Filter",
+"周期按「距上次成功备份满 N 天」算（每周 = 7 天，每月 = 30 天），不是日历上的周 / 月；每台设备各算各的。需要你点一下授权的备份，同一天最多自动尝试、提醒一次。": "Counted as N days since the last successful backup (weekly = 7 days, monthly = 30), not calendar weeks/months, and per device. Backups that need your tap are tried and announced at most once a day.",
 };

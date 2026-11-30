@@ -180,7 +180,7 @@ async function runBackup(targets, gesture = false) {
     } catch (e) { if (e.message === "NEED_GESTURE") needGesture = true; failed.push([tg, e.message === "NO_FOLDER" ? t("还没选文件夹") : e.message === "NEED_GESTURE" ? (tg === "gdrive" ? t("需要重新登录 Google") : t("需要你点一下授权")) : e.message]); }
   }
   const sqlN = lastSqlCopied; lastSqlCopied = 0;
-  if (ok.length) saveSettings({ last: new Date().toISOString(), lastInfo: `${name} · ${ok.map(targetName).join("+")} · ${rowCount(data)} ${t("条")}${sqlN ? ` · ${t("SQL {n} 个", { n: sqlN })}` : ""}` });
+  if (ok.length) saveSettings({ pend: false, last: new Date().toISOString(), lastInfo: `${name} · ${ok.map(targetName).join("+")} · ${rowCount(data)} ${t("条")}${sqlN ? ` · ${t("SQL {n} 个", { n: sqlN })}` : ""}` });
   return { ok, failed, needGesture, name, rows: rowCount(data), sqlN };
 }
 let checked = false;
@@ -189,8 +189,12 @@ async function runScheduled() {
   if (checked) return; const s = settings(); if (!isDue(s) || !s.targets.length) return;
   if (s.targets.includes("cloud") && !cloudReady() && S.mode !== "local") return;   // 家庭模式还没连上：等 enterFamily 再调
   checked = true;
+  // 同一天只自动试一次（2026-11-29）：要点一下授权的备份没点就不会更新「上次备份」，以前每次打开都重试并弹提示；现在当天试过就不再试、不再弹（设置页的提示照旧），第二天再试
+  const day = new Date().toISOString().slice(0, 10);
+  if (s.tryDay === day) { S.backupPending = !!s.pend; return; }
+  saveSettings({ tryDay: day });
   try {
-    const r = await runBackup(s.targets, false); S.backupPending = r.needGesture;
+    const r = await runBackup(s.targets, false); S.backupPending = r.needGesture; saveSettings({ pend: r.needGesture });
     if (r.ok.length) toast(t("已自动备份（{to}）", { to: r.ok.map(targetName).join("、") }));
     if (r.needGesture) toast(t("定时备份需要你点一下授权：去 我的 → 同步、备份与恢复 点「继续备份」"));
   } catch (e) { console.error(e); }
@@ -319,6 +323,7 @@ function syncHTML() {
         <div class="sched"><label>${t("多久备份一次")} <select name="every">${[["off", "不自动备份"], ["week", "每周"], ["month", "每月"], ["custom", "自定义（天）"]].map(([v, l]) => `<option value="${v}" ${s.every === v ? "selected" : ""}>${t(l)}</option>`).join("")}</select></label>
           <label ${s.every === "custom" ? "" : "hidden"} data-bk-days>${t("每隔几天")} <input name="days" type="number" min="1" max="365" inputmode="numeric" value="${s.days}"></label></div>
         <p class="small muted">${t("网页没法在关着的时候跑：到期后下次打开应用时自动备份一次")}</p>
+        <p class="small muted">${t("周期按「距上次成功备份满 N 天」算（每周 = 7 天，每月 = 30 天），不是日历上的周 / 月；每台设备各算各的。需要你点一下授权的备份，同一天最多自动尝试、提醒一次。")}</p>
         <div class="lab">${t("备份到哪（可多选）")}</div>
         <div class="tgrid">${cards}</div>
         ${sqlBlock}
