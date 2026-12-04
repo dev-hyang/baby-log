@@ -34,7 +34,7 @@ import { fbarHTML, hit, onFbar } from "./filterbar.js";
 import { moreHTML, pagerNav, shownOf } from "./pager.js";
 import { viewTrend } from "./trend.js";
 import { rashAdvice } from "./rash-advice.js";
-import { TYPES, flags, isVisit, summary, typeLabel } from "./types.js";
+import { TYPES, flags, iconOf, isVisit, summary, typeLabel } from "./types.js";
 import { fmtU, isUS, toDisp, trim, unitOf } from "./units.js";
 import { $, D, H, dayKey, dur, esc, hm, num, startOfDay, weekday } from "./util.js";
 
@@ -348,7 +348,7 @@ function entryBits(e){
 // one record → one row of the shared record list: type colour + icon, who wrote it (family mode), who can see it, warnings; swipe left deletes; the row just saved flashes
 function recItem(e){
   const { T, fl, by, vb } = entryBits(e);
-  return { id: e.id, ts: e.ts, time: hm(e.ts), color: T.color, icon: T.icon || "", title: typeLabel(e.type), sub: summary(e), by: by || "", tags: vb ? [vb] : [], notes: [e.note, ...fl.map(text => ({ text, tone: "warn" }))].filter(Boolean),
+  return { id: e.id, ts: e.ts, time: hm(e.ts), color: T.color, icon: iconOf(e), title: typeLabel(e.type), sub: summary(e), by: by || "", tags: vb ? [vb] : [], notes: [e.note, ...fl.map(text => ({ text, tone: "warn" }))].filter(Boolean),
     attrs: `data-edit="${e.id}"`, rowAttrs: `data-edit="${e.id}"`, swipe: "entry", flash: e.id === S.flashId };
 }
 // the vertical-line timeline: newest at the top, a coloured dot per record on the line, the time beside it and what happened to the right;

@@ -176,6 +176,19 @@ const TYPES = {
     { k: "note", label: "备注", type: "area", ph: "伤口、乳房胀痛、情绪…" } ] }
 };
 const typeLabel = type => t((TYPES[type] || {}).label || type);
+// icon for one record: same choices as the quick-add buttons (stages.js), so nursing shows 🤱 and not the bottle
+const SUB_ICONS = {
+  feed: { method: { "亲喂": "🤱", "混合": "🤱", "配方奶": "🥛", "配方奶/幼儿奶": "🥛", "全脂牛奶": "🥛", "2% 低脂": "🥛", "1% 低脂": "🥛", "脱脂": "🥛", "豆奶/植物奶": "🥛" } },
+  food: { meal: { "辅食": "🥣", "早餐": "🍚", "午餐": "🍚", "晚餐": "🍚", "加餐": "🍚", "奶": "🥛" } },
+  activity: { kind: { "阅读": "📚", "户外": "🌳", "幼儿园": "🏫", "屏幕": "📱" } },
+  faith: { kind: { "祷告": "🙏", "家庭敬拜": "🎶", "读经": "📖", "服事": "🤲" } }
+};
+function iconOf(e){
+  const T = TYPES[e.type]; if (!T) return "•";
+  const sub = SUB_ICONS[e.type]; if (!sub) return T.icon;
+  const [k, map] = Object.entries(sub)[0];
+  return map[e[k]] || T.icon;
+}
 // a baby-health record taken at a clinic (well-child checkup or sick visit) rather than at home
 const isVisit = e => e.type === "baby" && !!e.src && e.src !== "自己记录";
 
@@ -226,4 +239,4 @@ function flags(e){
   return f;
 }
 
-export { TYPES, DIAPER_ICON, typeLabel, isVisit, summary, flags };
+export { TYPES, DIAPER_ICON, iconOf, typeLabel, isVisit, summary, flags };

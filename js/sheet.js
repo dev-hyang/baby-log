@@ -2,7 +2,7 @@ import { t } from "./i18n.js";
 import { LS_KEY, S, activeKids, childName, childOf, isKidType } from "./state.js";
 import { faithOn, milestoneNames, stageTypes } from "./stages.js";
 import { SB, canEdit, memberName, otherMembers, visSupported } from "./sync.js";
-import { TYPES, flags, summary, typeLabel } from "./types.js";
+import { TYPES, flags, iconOf, summary, typeLabel } from "./types.js";
 import { DISP_DEC, KG_LB, fromDisp, isUS, toDisp, trim, unitOf } from "./units.js";
 import { $, dayKey, esc, fromInput, hm, newId, num, toInput } from "./util.js";
 import { formBar, formMenu } from "./shared/ui-form.js";
@@ -97,7 +97,7 @@ function drawForm(focusKey){
   }
   const fl = flags(draft);
   const menu = isNew ? "" : formMenu([{ label: t("删除"), attrs: 'data-act="del"', tone: "danger" }], { label: t("更多操作") });   // 删除不常用：放页头右上角 ⋯
-  $("#sheetIn").innerHTML = `${head(`${T.icon} ${t(isNew ? "记录{type}" : "修改{type}", { type: typeLabel(draft.type) })}`, menu)}
+  $("#sheetIn").innerHTML = `${head(`${iconOf(draft)} ${t(isNew ? "记录{type}" : "修改{type}", { type: typeLabel(draft.type) })}`, menu)}
     ${draft.type === "faith" && S.settings.faith.statement ? `<p class="small muted" style="margin:0 0 10px">${esc(S.settings.faith.statement)}</p>` : ""}
     ${whoHTML(isNew)}
     <div class="field"><label for="f_ts">${draft.type === "sleep" ? t("入睡时间") : t("时间")}</label><input id="f_ts" type="datetime-local" data-f="ts" data-kind="dt" max="${nowMax}" value="${toInput(draft.ts)}"></div>
@@ -133,7 +133,7 @@ function visHTML(){
 function drawReadOnly(e){
   draft = null;
   const T = TYPES[e.type], name = memberName(e.cby) || t("家人");
-  $("#sheetIn").innerHTML = `${head(`${T.icon} ${typeLabel(e.type)}`)}
+  $("#sheetIn").innerHTML = `${head(`${iconOf(e)} ${typeLabel(e.type)}`)}
     <div class="panel"><p><b>${esc(summary(e) || typeLabel(e.type))}</b></p>
       <p class="small muted">${esc(dayKey(e.ts))} ${esc(hm(e.ts))}</p>
       ${e.note ? `<p>${esc(e.note)}</p>` : ""}

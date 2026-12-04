@@ -2,6 +2,10 @@
    v = APP_VERSION（js/state.js），日期取自版本号；title = 一句话简介；items = 要点，k: new 新功能 / better 改进 / fix 修复。
    写给家长看：短、口语，不用技术词。显示由 js/releases-ui.js 负责（我的 → 发布日志、今天页顶上的新版本提示）。 */
 export const RELEASES = [
+  { v: "2026-12-03.1", title: { zh: "时间轴和记录列表里的图标对上了", en: "Timeline and list icons now match the record" }, items: [
+    { k: "fix", zh: "亲喂的记录不再显示成奶瓶，现在是亲喂的图标；配方奶、牛奶是奶杯，瓶喂母乳才是奶瓶。", en: "Nursing records no longer show a bottle: nursing has its own icon, formula and milk a glass, and only bottled breast milk a bottle." },
+    { k: "fix", zh: "饮食、活动（阅读 / 户外…）、信仰（祷告 / 读经…）的记录也按具体内容显示和「快速记录」一样的图标。", en: "Meals, activities (reading, outdoors…) and faith records also show the same icon as their quick-add button." }
+  ] },
   { v: "2026-11-29.3", title: { zh: "备份提醒不再每次打开都弹", en: "Fewer backup reminders" }, items: [
     { k: "better", zh: "定时备份需要你点一下授权时，同一天只尝试、提醒一次，不再每次打开都弹；备份设置里写明了周期的算法（距上次成功备份满 N 天，不是日历周）。", en: "A backup waiting for your tap is now tried and announced once a day, not on every open; the settings explain how the interval is counted." }
   ] },
