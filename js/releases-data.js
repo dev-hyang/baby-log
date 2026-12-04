@@ -2,6 +2,11 @@
    v = APP_VERSION（js/state.js），日期取自版本号；title = 一句话简介；items = 要点，k: new 新功能 / better 改进 / fix 修复。
    写给家长看：短、口语，不用技术词。显示由 js/releases-ui.js 负责（我的 → 发布日志、今天页顶上的新版本提示）。 */
 export const RELEASES = [
+  { v: "2026-12-04.1", title: { zh: "新增「我的 → 姐妹站点」页，按 homeworks / sideworks 分组", en: "New Me → Sister sites page, grouped as homeworks / sideworks" }, items: [
+    { k: "new", zh: "我的 → 姐妹站点：一个单独的页面，按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点的链接。", en: "Me → Sister sites: a page of its own listing every site in two groups, homeworks (family apps) and sideworks (side projects)." },
+    { k: "better", zh: "右上角的应用切换里不再有「稻种账本」（它归到 sideworks 了），在姐妹站点页里还能找到。", en: "Rice Seed Ledger no longer appears in the top-right app switcher (it now lives in sideworks); find it on the Sister sites page." },
+    { k: "better", zh: "原来「我的」页底部的姐妹应用列表，换成一行进入新页面的入口。", en: "The sister-app list at the bottom of Me is now a single row that opens the new page." },
+  ] },
   { v: "2026-12-03.1", title: { zh: "时间轴和记录列表里的图标对上了", en: "Timeline and list icons now match the record" }, items: [
     { k: "fix", zh: "亲喂的记录不再显示成奶瓶，现在是亲喂的图标；配方奶、牛奶是奶杯，瓶喂母乳才是奶瓶。", en: "Nursing records no longer show a bottle: nursing has its own icon, formula and milk a glass, and only bottled breast milk a bottle." },
     { k: "fix", zh: "饮食、活动（阅读 / 户外…）、信仰（祷告 / 读经…）的记录也按具体内容显示和「快速记录」一样的图标。", en: "Meals, activities (reading, outdoors…) and faith records also show the same icon as their quick-add button." }

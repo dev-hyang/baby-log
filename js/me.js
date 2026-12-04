@@ -1,4 +1,3 @@
-import { APPS, THIS_APP } from "./apps.js";
 import { LANGS, lang, langPref, t } from "./i18n.js";
 import { ANOM_MATCH, HERO_BUILTIN, allCards, anomalyOff, clockLabel, faithOn, hasCardPrefs, heroCustom, heroKeys, pottyMin } from "./stages.js";
 import { TYPES, typeLabel } from "./types.js";
@@ -29,7 +28,6 @@ function prefsSummary(){
 }
 function viewMe(){
   const row = mrow, kids = activeKids();
-  const link = a => `<a class="ui-row mrow" href="${a.url}"><span class="mi" aria-hidden="true">↗</span><span class="mt"><b>${esc(t(a.name))}</b><small>${esc(t(a.desc))}</small></span><span class="ui-chev" aria-hidden="true">›</span></a>`;
   const famDesc = inFamily() ? t("{name} · {m} 位成员 · {k} 个孩子", { name: esc(SB.family.name), m: memberNames().length || 1, k: kids.length }) : t("家庭协作、孩子、妈妈用药间隔、信仰（可选）");
   return `
   <h2>${t("我的")} <span class="small muted" style="font-weight:400">${esc(childName())} · ${esc(ageText())}</span></h2>
@@ -42,6 +40,7 @@ function viewMe(){
     ${row('data-tab="learn"', t("问答"), t("什么时候联系儿科医生、向 AI 提问、权威资料"), "?")}
     ${row('data-tab="about"', t("介绍"), t("这是什么、每页怎么用、小技巧、注意事项、数据与隐私"), "✎")}
     ${row('data-tab="releases"', t("发布日志"), `${t("每次更新了什么")} · ${t("版本 {v}", { v: APP_VERSION })}`, "📰")}
+    ${row('data-tab="sites"', t("姐妹站点"), t("homeworks 和 sideworks 里的其他站点"), "🔗")}
   </div>
 
   <h2>${t("打印")}</h2>
@@ -53,9 +52,6 @@ function viewMe(){
   </div>
   <p class="small muted">${t("黑白表格，页眉带孩子姓名、年龄和打印时间。手机上会先出现系统的打印界面，也可以在那里存为 PDF。")}</p>
 
-  <h2>${t("姐妹应用")}</h2>
-  <div class="panel mlist">${APPS.filter(a => a.key !== THIS_APP).map(link).join("")}</div>
-  <p class="small muted">${t("同一个账号、同一个家庭，四个站点互通；标题旁的左右箭头也能切换。")}</p>
   <p class="small muted" style="margin-top:24px">${t("小月亮 · 母婴记录")} · <button type="button" class="verlink" data-tab="releases" aria-label="${t("发布日志")}">${t("版本 {v}", { v: APP_VERSION })}</button></p>`;
 }
 

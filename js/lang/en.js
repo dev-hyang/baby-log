@@ -1644,6 +1644,7 @@ export default {
 "会一直循环播放；手机现场合成，离线也能放": "Loops continuously; generated on the phone and works offline",
 "宝宝声音一直循环": "Baby sounds always loop",
 "发布日志": "Release notes",
+"姐妹站点": "Sister sites", "homeworks 和 sideworks 里的其他站点": "The other sites in homeworks and sideworks",
 "每次更新了什么": "What changed in each update",
 "保存这一条": "Save this one",
 "拍就诊小结、体检单或疫苗本（可多张），或者打 / 粘贴一段话：量了多少、打了什么针、医生说了什么。AI 读出来后在下面核对，一次保存成几条记录。": "Snap the visit summary, checkup sheet or vaccine card (several photos is fine), or type / paste a few lines: measurements, shots, what the doctor said. AI reads it, you check it below, and it saves as several records at once.",
