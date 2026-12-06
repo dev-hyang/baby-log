@@ -2,6 +2,9 @@
    v = APP_VERSION（js/state.js），日期取自版本号；title = 一句话简介；items = 要点，k: new 新功能 / better 改进 / fix 修复。
    写给家长看：短、口语，不用技术词。显示由 js/releases-ui.js 负责（我的 → 发布日志、今天页顶上的新版本提示）。 */
 export const RELEASES = [
+  { v: "2026-12-06.1", title: { zh: "下拉框：手机上分类层级更清楚，多选支持关键词搜索", en: "Dropdowns: clearer category levels on phones; multi-select supports keyword search" }, items: [
+    { k: "better", zh: "下拉面板里，分组和层级的缩进在手机上恢复；多选下拉里输入关键词也能找到选项（和爱家小助手同步）。其余界面和用法不变。", en: "Dropdown panels show group and level indents again on phones, and multi-select dropdowns can be searched by keyword (synced with Home Pantry). Nothing else changes." },
+  ] },
   { v: "2026-12-04.2", title: { zh: "内部整理：版本号检查脚本升级，页面没有变化", en: "Behind the scenes: version-check script upgraded; nothing changes on screen" }, items: [
     { k: "better", zh: "发布前的版本号检查脚本支持按月分文件的发布日志，和爱家小助手保持一致；页面和功能都没有变化。", en: "The pre-release version check now understands monthly release-note files, matching Home Pantry; nothing visible changes." },
   ] },

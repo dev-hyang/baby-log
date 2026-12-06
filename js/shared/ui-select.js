@@ -16,10 +16,22 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /* 触屏（手机 / 平板）不替换：原生下拉在手机上本来就好用（系统滚轮 / 列表）；自制列表在弹键盘、页面滚动的时候，
    手指落下的位置可能已经换成了别的选项（选「通行费」结果填成「餐饮」）。有鼠标的宽屏才换成可搜索的下拉 */
 export const touch = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches; } catch (e) { return false; } };
-const want = (sel) => sel.matches("select") && !touch() && sel.dataset.nosearch === undefined && !sel.dataset.sselReady && !sel.multiple && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel));
+/* 筛选栏范围（可选）：站点入口调 setSelectFilterScope("选择器")，落在这些容器里的 select 在宽屏上不管几个选项都换成同款自制下拉
+   （选项少、或带 data-nosearch 的：输入框只读，只能点选，不能打字）。不调就没有这一类。 */
+let filterScope = "";
+export const setSelectFilterScope = (css) => { filterScope = css || ""; };
+const isNarrow = () => { try { return matchMedia("(max-width: 640px)").matches; } catch (e) { return false; } };
+const inFilterScope = (sel) => !!filterScope && !isNarrow() && !!sel.closest(filterScope);
+const want = (sel) => sel.matches("select") && !touch() && !sel.dataset.sselReady && !sel.multiple
+  && (inFilterScope(sel) || (sel.dataset.nosearch === undefined && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel))));
 /* 触屏上带 data-search 的长下拉（物品表单的大类 / 小类 / 存放位置）：点了从底部弹出一个面板——上面一个搜索框、下面整张清单，
    打字只筛选面板里的清单，页面本身不动，所以不会出现上面说的「手指落下时选项换了」。没打字也能直接滑着点。（2026-11-14） */
-const wantSheet = (sel) => sel.matches("select") && touch() && sel.dataset.search !== undefined && !sel.dataset.sselReady && !sel.multiple;
+/* 2026-12-05：窄屏（≤ 640px，含手机浏览器模拟）和触屏一样用底部面板；筛选面板里的下拉（.tb-panel / .fpop-panel）不管几个选项也一律用——
+   原来的原生下拉、贴着框的自制列表在筛选弹窗里会被裁掉或伸出屏幕。面板高度跟着选项走（短的矮、长的封顶后里面滚动），不固定高、不越界 */
+const narrow = () => { try { return matchMedia("(max-width: 640px)").matches; } catch (e) { return false; } };
+const inFilter = (sel) => !!sel.closest(".tb-panel, .fpop-panel");
+const wantSheet = (sel) => sel.matches("select") && (touch() || narrow()) && (sel.dataset.search !== undefined || inFilter(sel)) && !sel.dataset.sselReady && !sel.multiple;
+const sheetSearch = (sel) => sel.dataset.nosearch === undefined && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel));   // 面板里要不要搜索框：选项少就不要
 let openBox = null;
 
 const label = (sel) => { const o = sel.selectedOptions[0]; return o ? o.textContent.trim() : ""; };
@@ -34,6 +46,7 @@ function enhance(sel) {
   sel.classList.add("ssel-native"); sel.tabIndex = -1; sel.removeAttribute("aria-hidden");
   sel.after(box); box._sel = sel; sel._ssel = box;
   const inp = box.querySelector(".ssel-in"); inp.value = label(sel); inp.disabled = sel.disabled;
+  if (!sheetSearch(sel)) { inp.readOnly = true; box.classList.add("is-pick"); }   // 选项少 / 不要搜索：只能点选，不能打字
   new MutationObserver(() => { if (!box.classList.contains("is-open")) inp.value = label(sel); }).observe(sel, { childList: true, subtree: true });   // 选项被重建：显示的文字跟着变
   if (sel.required) inp.setAttribute("aria-required", "true");
   sel.addEventListener("focus", () => { if (!inp.disabled) inp.focus(); });
@@ -58,7 +71,7 @@ function enhance(sel) {
 function build(box) {
   const sel = box._sel, list = box.querySelector(".ssel-list"), cur = sel.value, parts = [];
   // 组里的选项可带 data-short（组标题已经写了大类，这里只显示小类）；打字筛选仍按完整文字匹配（打「工作」能找到整组）
-  const opt = (o, inGrp = false) => `<div class="ui-opt ssel-opt${inGrp ? " in-grp" : ""} ${o.value === cur ? "is-cur" : ""} ${o.disabled ? "is-off" : ""}" role="option" aria-selected="${o.value === cur}" data-v="${esc(o.value)}" data-t0="${esc(`${o.textContent.trim()} ${o.dataset.short || ""}`.toLowerCase())}" data-t="${esc(`${o.textContent.trim()} ${o.dataset.short || ""} ${(o.dataset.kw || "").replace(/\|/g, " ")}`.toLowerCase())}"${o.dataset.kw ? ` data-kw="${esc(o.dataset.kw)}"` : ""}${inGrp && o.dataset.short ? ` aria-label="${esc(o.textContent.trim())}"` : ""}>${esc((inGrp && o.dataset.short) || o.textContent.trim())}</div>`;
+  const opt = (o, inGrp = false) => `<div class="ui-opt ssel-opt${inGrp ? " in-grp" : ""}${o.dataset.depth ? ` d${o.dataset.depth}` : ""} ${o.value === cur ? "is-cur" : ""} ${o.disabled ? "is-off" : ""}" role="option" aria-selected="${o.value === cur}" data-v="${esc(o.value)}" data-t0="${esc(`${o.textContent.trim()} ${o.dataset.short || ""}`.toLowerCase())}" data-t="${esc(`${o.textContent.trim()} ${o.dataset.short || ""} ${(o.dataset.kw || "").replace(/\|/g, " ")}`.toLowerCase())}"${o.dataset.kw ? ` data-kw="${esc(o.dataset.kw)}"` : ""}${inGrp && o.dataset.short ? ` aria-label="${esc(o.textContent.trim())}"` : ""}>${esc((inGrp && o.dataset.short) || o.textContent.trim())}</div>`;
   for (const n of sel.children) {
     if (n.tagName === "OPTGROUP") { parts.push(`<div class="ssel-grp" data-grp role="presentation">${esc(n.label)}</div>`); for (const o of n.children) parts.push(opt(o, true)); }
     else if (n.tagName === "OPTION") parts.push(opt(n));
@@ -98,7 +111,7 @@ function open(box) {
   if (openBox && openBox !== box) close(openBox);
   const inp = box.querySelector(".ssel-in"), list = box.querySelector(".ssel-list");
   build(box); delete box.dataset.typed;
-  inp.placeholder = label(box._sel) || t("输入几个字筛选…"); inp.value = "";   // 当前选项变成灰色占位，直接打字就是筛选
+  if (!inp.readOnly) { inp.placeholder = label(box._sel) || t("输入几个字筛选…"); inp.value = ""; }   // 当前选项变成灰色占位，直接打字就是筛选（只读的不清空）
   box.classList.add("is-open"); list.hidden = false; inp.setAttribute("aria-expanded", "true"); openBox = box;
   filter(box);
   // 只滚列表本身：scrollIntoView 会连整页一起滚，列表在鼠标 / 手指下面跳走
@@ -148,7 +161,7 @@ function openSheet(sel, title, show) {
   const dlg = document.createElement("dialog");
   dlg.className = "ask-dlg sel-sheet";
   dlg.innerHTML = `<div class="ask-form"><h3>${esc(title)}</h3>
-    <input type="search" class="sel-sheet-q" placeholder="${esc(t("输入几个字筛选…"))}" aria-label="${esc(t("筛选"))}" autocomplete="off" spellcheck="false">
+    ${sheetSearch(sel) ? `<input type="search" class="sel-sheet-q" placeholder="${esc(t("输入几个字筛选…"))}" aria-label="${esc(t("筛选"))}" autocomplete="off" spellcheck="false">` : ""}
     <div class="ssel-list sel-sheet-list" role="listbox" aria-label="${esc(title)}"></div>
     <div class="ui-acts ask-acts"><button type="button" class="ui-btn" data-tone="ghost" data-x>${esc(t("取消"))}</button></div></div>`;
   document.body.appendChild(dlg);
@@ -156,7 +169,7 @@ function openSheet(sel, title, show) {
   build(box);
   const list = dlg.querySelector(".sel-sheet-list"), q = dlg.querySelector(".sel-sheet-q");
   const done = () => { dlg.close(); dlg.remove(); sel._sheetBtn?.focus(); };
-  q.addEventListener("input", () => { box.dataset.typed = q.value ? "1" : ""; if (!q.value) delete box.dataset.typed; filter(box); });
+  q?.addEventListener("input", () => { box.dataset.typed = q.value ? "1" : ""; if (!q.value) delete box.dataset.typed; filter(box); });
   list.addEventListener("click", (e) => {
     const row = e.target.closest(".ssel-opt"); if (!row || row.classList.contains("is-off")) return;
     if (sel.value !== row.dataset.v) { sel.value = row.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true })); }

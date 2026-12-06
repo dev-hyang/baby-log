@@ -1,6 +1,6 @@
 /* 多选下拉：<select multiple> 换成和单选可搜索下拉（select-search.js）同一个外观的「原框 + 勾选面板」。
  * 真实控件还是那个 <select multiple>（提交、校验、change 事件都照旧），选项 = <option>；视觉上藏起来，选一项 = 改 option.selected 并派发 change。
- * 属性：data-search / data-nosearch / data-search-min="N"（同单选，默认 ≥9 项才能打字筛选）；data-empty = 一项都没选时显示的字；
+ * 属性：data-search / data-nosearch / data-search-min="N"（同单选，默认 ≥9 项才能打字筛选）；option 的 data-kw = 搜索用的关键词（「|」隔开，同单选）；data-empty = 一项都没选时显示的字；
  *       data-summary = 页面自己算好的摘要（例如「2 期 · $300」），改完调用 sel._msRefresh() 刷新；option 的 data-label = 摘要里用的短名（默认是选项文字）；
  *       data-clear = 面板底部「清除」按钮的字（不写就叫「清除」）。
  * 收起规则（和单选相反）：多选不能确定「选好了没有」，所以选一项不收起；点外面 / Esc / Tab / 「完成」才收。
@@ -16,7 +16,7 @@ const summary = (sel) => {
   if (sel.dataset.summary) return sel.dataset.summary;
   const on = [...sel.selectedOptions]; return on.length ? on.map(shortOf).join("、") : (sel.dataset.empty || t("未选"));
 };
-const rowsHtml = (sel) => [...sel.options].map((o) => `<label class="ui-opt msel-opt${o.disabled ? " is-off" : ""}" title="${esc(o.textContent.trim())}" data-t="${esc(o.textContent.trim().toLowerCase())}"><input type="checkbox" value="${esc(o.value)}"${o.selected ? " checked" : ""}${o.disabled ? " disabled" : ""}><span>${esc(o.textContent.trim())}</span></label>`).join("");
+const rowsHtml = (sel) => [...sel.options].map((o) => `<label class="ui-opt msel-opt${o.disabled ? " is-off" : ""}" title="${esc(o.textContent.trim())}" data-t0="${esc(o.textContent.trim().toLowerCase())}" data-t="${esc(`${o.textContent.trim()} ${(o.dataset.kw || "").replace(/\|/g, " ")}`.toLowerCase())}"${o.dataset.kw ? ` data-kw="${esc(o.dataset.kw)}"` : ""}><input type="checkbox" value="${esc(o.value)}"${o.selected ? " checked" : ""}${o.disabled ? " disabled" : ""}><span>${esc(o.textContent.trim())}</span></label>`).join("");
 const footHtml = (sel) => `<div class="msel-foot"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-clear>${esc(sel.dataset.clear || t("清除"))}</button><button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-done>${t("完成")}</button></div>`;
 
 /** 列表里的勾选 → option.selected，并通知页面（change 冒泡，页面原来监听 change 的代码照常工作） */
@@ -31,9 +31,16 @@ function clearAll(sel, list, onChange) {
   list.querySelectorAll("input:checked").forEach((c) => { c.checked = false; });
   [...sel.options].forEach((o) => { o.selected = false; }); onChange(); sel.dispatchEvent(new Event("change", { bubbles: true }));
 }
+/** 选项带 data-kw（小类名、例子物品，用「|」隔开）：靠关键词而不是名字命中时，在选项旁标出命中的词（和单选 ui-select.js 一致） */
+function markKw(r, s, hit) {
+  r.querySelector(".ssel-hit")?.remove();
+  if (!s || !hit || !r.dataset.kw || (r.dataset.t0 || "").includes(s)) return;
+  const words = r.dataset.kw.split("|").filter((k) => k.toLowerCase().includes(s)).slice(0, 3);
+  if (words.length) r.querySelector("span")?.insertAdjacentHTML("afterend", `<small class="ssel-hit">${esc(words.join("、"))}</small>`);
+}
 function filterRows(list, q) {
   const s = q.trim().toLowerCase(); let any = false;
-  list.querySelectorAll(".msel-opt").forEach((r) => { const hit = !s || r.dataset.t.includes(s); r.hidden = !hit; any = any || hit; });
+  list.querySelectorAll(".msel-opt").forEach((r) => { const hit = !s || r.dataset.t.includes(s); r.hidden = !hit; markKw(r, s, hit); any = any || hit; });
   list.querySelector(".ssel-empty")?.remove();
   if (!any) list.querySelector(".msel-opts").insertAdjacentHTML("beforeend", `<div class="ssel-empty muted">${esc(t("没有匹配的选项"))}</div>`);
 }
